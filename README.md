@@ -1,6 +1,6 @@
 # Extract Content
 
-A small Python script that reads a sitemap, collects article URLs from its tag sitemaps and is meant to export their tags and titles to CSV. It is a prototype: see [Limitations](#limitations) before using it.
+A small Python script that reads a sitemap, collects page URLs from its tag sitemaps and exports their tags and titles to CSV.
 
 ## Requirements
 
@@ -13,10 +13,8 @@ git clone https://github.com/pichu2707/extract-content.git
 cd extract-content
 python -m venv venv
 source venv/bin/activate
-pip install beautifulsoup4 lxml pandas requests
+pip install -r requirements.txt
 ```
-
-Do not use `requirements.txt`: it is a dump of operating system packages and does not list the libraries this project needs.
 
 ## Usage
 
@@ -27,14 +25,20 @@ Do not use `requirements.txt`: it is a dump of operating system packages and doe
 python main.py
 ```
 
-The intended output is `tags.csv` with the columns `tag` and `head`.
+The output is `tags.csv`, with one row per page and the columns `tag` (empty unless the URL contains `/tag/`) and `head` (the title).
+
+Run the tests, which need no network access, with:
+
+```bash
+python -m unittest discover -s tests -t .
+```
 
 ## How it works
 
 | Step | Behavior |
 |------|----------|
 | Sitemap | Keeps the `<loc>` entries whose URL contains `tag` |
-| Articles | Reads each of those and keeps URLs starting with `https://news.bitcoin.com/` |
+| Articles | Reads each of those and keeps URLs from the same domain as the sitemap |
 | Tags | Takes the slug from URLs containing `/tag/` |
 | Titles | Reads `h1.entry-title`, or `No title found` |
 | Export | Writes `tags.csv` with pandas |
@@ -45,13 +49,13 @@ The intended output is `tags.csv` with the columns `tag` and `head`.
 |------|---------|
 | `main.py` | Entry point and CSV export |
 | `extract_sitemap.py` | Sitemap parsing, tag and title extraction |
-| `pyproject.toml` | Project metadata |
+| `tests/` | Offline unit tests |
+| `pyproject.toml`, `requirements.txt` | Dependencies |
 
 ## Limitations
 
-- The article filter is hardcoded to `news.bitcoin.com`, so other domains yield no rows.
-- The CSV export does not work yet: `main.py` calls `tags_to_csv(tags)` without the required `heads` argument, so it ends with a `TypeError`. The function also splits each title into single characters, which would misalign the columns.
-- `pyproject.toml` does not declare `requests` or `lxml`.
+- Titles are only read from `h1.entry-title`, a class common in WordPress themes; other pages return `No title found`.
+- Only sitemap entries whose URL contains `tag` are followed.
 - No command-line arguments, concurrency, timeouts, retries or JavaScript rendering.
 
 ## License

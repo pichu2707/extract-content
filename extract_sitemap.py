@@ -1,6 +1,8 @@
+import re
+from urllib.parse import urlparse
+
 import requests
 from bs4 import BeautifulSoup
-import re
 
 
 def extract_sitemap_urls(sitemap_url: str) -> list[str]:
@@ -22,11 +24,12 @@ def extract_article_urls(tag_url: list[str]) -> list[str]:
     for url in tag_url:
         response = requests.get(url)
         soup = BeautifulSoup(response.content, "xml")
-        # Extraer todas las URLs de artículos dentro de cada sitemap de etiqueta
+        # Conservar solo las páginas del mismo dominio que el sitemap
+        domain = urlparse(url).netloc
         urls = [
             loc.text
             for loc in soup.find_all("loc")
-            if re.match(r"https://news\.bitcoin\.com/[a-zA-Z0-9-]+", loc.text)
+            if urlparse(loc.text).netloc == domain and urlparse(loc.text).path.strip("/")
         ]
         article_urls.extend(urls)
     return article_urls
@@ -38,7 +41,7 @@ def extract_tags(article_urls: list[str]) -> list[str]:
     """
     tags = []
     for url in article_urls:
-        tag = re.findall(r"https:\/\/news\.bitcoin\.com\/tag\/([a-zA-Z0-9-]+)", url)
+        tag = re.findall(r"/tag/([a-zA-Z0-9-]+)", url)
         tags.append(tag)
     return tags
 
