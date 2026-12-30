@@ -1,201 +1,63 @@
+# Extract Content
 
-# 🚀 Extract Content
+A small Python script that reads a sitemap, collects article URLs from its tag sitemaps and is meant to export their tags and titles to CSV. It is a prototype: see [Limitations](#limitations) before using it.
 
-<p align="center">
-  <b>Extract structured content from any website using its sitemap</b><br>
-  URLs · Slugs · Titles → CSV ready for SEO & data analysis
-</p>
+## Requirements
 
-<p align="center">
-  <img src="https://img.shields.io/badge/python-3.12%2B-blue">
-  <img src="https://img.shields.io/badge/status-active-success">
-  <img src="https://img.shields.io/badge/license-MIT-green">
-  <img src="https://img.shields.io/badge/use%20case-SEO%20%7C%20Scraping%20%7C%20Data-orange">
-</p>
+- Python 3.12+
 
----
-
-## ✨ What is this?
-
-**Extract Content** is a lightweight Python tool that:
-
-* Reads a sitemap XML
-* Crawls all URLs
-* Extracts key on-page data
-* Outputs everything into a structured CSV
-
-Built for **SEO professionals, data analysts and developers** who need clean, structured website data fast.
-
----
-
-## ⚡ Features
-
-* 🗺️ Parse sitemap XML automatically
-* 🔗 Extract all URLs from a website
-* 📰 Scrape page `<title>`
-* 🧩 Generate clean slugs from URLs
-* 📄 Export structured dataset to CSV (via pandas)
-* ⚙️ Minimal dependencies, maximum performance
-
----
-
-## 🎯 Use Cases
-
-* SEO audits (content inventory)
-* Website structure analysis
-* Content gap analysis
-* Dataset generation for NLP / AI
-* Monitoring site changes over time
-* Internal linking analysis (base dataset)
-
----
-
-## 🧠 How it works
-
-```text
-Sitemap → URLs → Crawl pages → Extract title → Generate slug → Export CSV
-```
-
----
-
-## 🏗️ Project Structure
-
-```bash
-extract-content/
-├── extract_sitemap.py   # Sitemap parsing & URL extraction
-├── main.py              # Entry point
-├── requirements.txt     # Dependencies
-├── pyproject.toml       # Project config
-└── README.md
-```
-
----
-
-## 🧰 Tech Stack
-
-* Python 3.12+
-* BeautifulSoup4
-* pandas
-
----
-
-## 🚀 Installation
+## Installation
 
 ```bash
 git clone https://github.com/pichu2707/extract-content.git
 cd extract-content
-```
-
-### Create virtual environment
-
-```bash
 python -m venv venv
 source venv/bin/activate
+pip install beautifulsoup4 lxml pandas requests
 ```
 
-### Install dependencies
+Do not use `requirements.txt`: it is a dump of operating system packages and does not list the libraries this project needs.
 
-```bash
-pip install -r requirements.txt
-```
+## Usage
 
----
-
-## ▶️ Usage
-
-Basic execution:
+1. Set `sitemap_url` in `main.py` (it ships with a placeholder domain).
+2. Run:
 
 ```bash
 python main.py
 ```
 
-> ⚠️ Configure your sitemap URL inside the script.
+The intended output is `tags.csv` with the columns `tag` and `head`.
 
----
+## How it works
 
-## 📊 Output Example
+| Step | Behavior |
+|------|----------|
+| Sitemap | Keeps the `<loc>` entries whose URL contains `tag` |
+| Articles | Reads each of those and keeps URLs starting with `https://news.bitcoin.com/` |
+| Tags | Takes the slug from URLs containing `/tag/` |
+| Titles | Reads `h1.entry-title`, or `No title found` |
+| Export | Writes `tags.csv` with pandas |
 
-```csv
-url,slug,title
-https://example.com/blog/seo-guide,seo-guide,SEO Guide for Beginners
-https://example.com/contact,contact,Contact Us
-```
+## Structure
 
----
+| File | Content |
+|------|---------|
+| `main.py` | Entry point and CSV export |
+| `extract_sitemap.py` | Sitemap parsing, tag and title extraction |
+| `pyproject.toml` | Project metadata |
 
-## 🔧 Example Workflow (SEO)
+## Limitations
 
-1. Extract all URLs from sitemap
-2. Generate CSV dataset
-3. Import into Google Sheets / BigQuery
-4. Enrich with:
+- The article filter is hardcoded to `news.bitcoin.com`, so other domains yield no rows.
+- The CSV export does not work yet: `main.py` calls `tags_to_csv(tags)` without the required `heads` argument, so it ends with a `TypeError`. The function also splits each title into single characters, which would misalign the columns.
+- `pyproject.toml` does not declare `requests` or `lxml`.
+- No command-line arguments, concurrency, timeouts, retries or JavaScript rendering.
 
-   * Search Console data
-   * Crawl data (Screaming Frog)
-5. Analyze content performance & gaps
+## License
 
----
+MIT, as stated by the author. The repository does not include a license file.
 
-## ⚠️ Limitations
+## Author
 
-* No concurrency (yet)
-* Basic HTML parsing (no JS rendering)
-* Relies on sitemap quality
-* Some pages may not return `<title>`
-
----
-
-## 🛣️ Roadmap
-
-* [ ] CLI arguments (`--sitemap`, `--output`)
-* [ ] Async crawling (faster extraction)
-* [ ] Meta description extraction
-* [ ] H1 extraction
-* [ ] JS rendering (Playwright)
-* [ ] API mode (FastAPI)
-
----
-
-## 🤝 Contributing
-
-PRs are welcome.
-
-```bash
-git checkout -b feature/your-feature
-```
-
----
-
-## 📄 License
-
-MIT
-
----
-
-## 👤 Author
-
-**Javi Lázaro**
-🌐 https://javilazaro.es
-
----
-
-## ⭐️ Support
-
-If this project helps you:
-
-👉 Star the repo
-👉 Share it with your team
-👉 Use it in your SEO workflows
-
----
-
-## 💡 Pro Tip
-
-Combine this tool with:
-
-* Google Search Console API
-* Screaming Frog exports
-* Log analysis
-
-→ Build a **complete SEO data pipeline**
-
+Javi Lázaro, <https://javilazaro.es>
